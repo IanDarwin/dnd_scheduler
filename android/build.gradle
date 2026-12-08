@@ -1,0 +1,30 @@
+group = "dev.dndscheduler"
+version = "0.2.0"
+
+// Built-in Kotlin: no `kotlin-android` plugin and no buildscript classpath.
+// The host app's Android Gradle Plugin (9+) supplies Kotlin support.
+apply plugin: "com.android.library"
+
+android {
+    namespace = "dev.dndscheduler"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 23 // setInterruptionFilter / isNotificationPolicyAccessGranted
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.java.srcDirs += "src/main/kotlin"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
