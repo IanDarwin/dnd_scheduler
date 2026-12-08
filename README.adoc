@@ -20,10 +20,9 @@ await DndScheduler.schedule([
 
 [options="header",cols="1,1,1"]
 |====
-| | Android | iOS |
-|---|---|---|
-| Turns DND on/off automatically | ✅ (API 23+) | ❌ not possible (see below) |
-| Fallback | – | Local notification at each start: "Turn on Do Not Disturb" |
+| | Android | iOS
+| Turns DND on/off automatically | ✅ (API 23+) | ❌ not possible (see below)
+| Fallback | – | Local notification at each start: "Turn on Do Not Disturb"
 |====
 
 **iOS limitation.** Apple doesn't give third-party apps *any* public API to
@@ -39,14 +38,13 @@ Shortcuts personal automation ("Time of Day → Set Focus") themselves.
 
 [options="header",cols="1,1"]
 |====
-| Method | Purpose |
-|---|---|
-| `schedule(ranges, {mode})` | Replace the schedule. Overlapping/touching ranges are merged, past ones dropped. A range already in progress turns DND on immediately. |
-| `add(ranges, {mode})` | Add to the existing schedule. |
-| `scheduled()` | Upcoming ranges. |
-| `cancelAll()` | Clear the schedule. Restores the user's previous DND setting if a range is in progress. |
-| `hasPermission()` / `requestPermission()` | Android: DND access. iOS: notifications. |
-| `canScheduleExactAlarms()` / `requestExactAlarmPermission()` | Android 12+ exact-alarm permission. |
+| Method | Purpose
+| `schedule(ranges, {mode})` | Replace the schedule. Overlapping/touching ranges are merged, past ones dropped. A range already in progress turns DND on immediately.
+| `add(ranges, {mode})` | Add to the existing schedule.
+| `scheduled()` | Upcoming ranges.
+| `cancelAll()` | Clear the schedule. Restores the user's previous DND setting if a range is in progress.
+| `hasPermission()` / `requestPermission()` | Android: DND access. iOS: notifications.
+| `canScheduleExactAlarms()` / `requestExactAlarmPermission()` | Android 12+ exact-alarm permission.
 |====
 
 `DndMode`: `priority` (default), `alarms`, `none`.
