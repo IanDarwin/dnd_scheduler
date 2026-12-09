@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Files/dirs that populate.sh will re-create with current versions
+.metadata
+android/
+ios/
+pubspec.lock
