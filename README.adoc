@@ -11,6 +11,13 @@ if (!await DndScheduler.hasPermission()) {
 }
 
 await DndScheduler.schedule([
+  DndRange(DateTime(2028,05,12,09,00), DateTime(2028,05,12,12,00)),
+  DndRange(DateTime(2028,05,12,13,00), DateTime(2028,05,12,16,30)),
+], mode: DndMode.priority);
+
+or
+
+await DndScheduler.schedule([
   DndRange.parse('2028-05-12T0900', '2028-05-12T1200'),
   DndRange.parse('2028-05-12T1300', '2028-05-12T1630'),
 ], mode: DndMode.priority);
