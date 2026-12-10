@@ -1,4 +1,5 @@
-name: dnd_scheduler_example
+name: meeting_silence
+description: Silence your phone for planned meetings (example app for dnd_scheduler).
 publish_to: none
 
 environment:

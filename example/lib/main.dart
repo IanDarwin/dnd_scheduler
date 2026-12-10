@@ -1,7 +1,10 @@
 import 'package:dnd_scheduler/dnd_scheduler.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const MaterialApp(home: DemoPage()));
+void main() => runApp(const MaterialApp(
+      title: 'MeetingSilence',
+      home: DemoPage(),
+    ));
 
 class DemoPage extends StatefulWidget {
   const DemoPage({super.key});
@@ -56,13 +59,74 @@ class _DemoPageState extends State<DemoPage> with WidgetsBindingObserver {
     _refresh();
   }
 
+  /// Shows a date picker then a time picker; null if the user cancels either.
+  Future<DateTime?> _pickDateTime({
+    required String label,
+    required DateTime initial,
+    required DateTime earliest,
+  }) async {
+    final date = await showDatePicker(
+      context: context,
+      helpText: '$label: date',
+      initialDate: initial,
+      firstDate: DateTime(earliest.year, earliest.month, earliest.day),
+      lastDate: DateTime(earliest.year + 5),
+    );
+    if (date == null || !mounted) return null;
+    final time = await showTimePicker(
+      context: context,
+      helpText: '$label: time',
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (time == null) return null;
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  }
+
+  /// Asks for a start, then an end that defaults to start + 1 hour,
+  /// and adds the result to the schedule.
+  Future<void> _setQuietTime() async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await DndScheduler.hasPermission()) {
+      await DndScheduler.requestPermission();
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Grant permission, come back, and tap again.')));
+      return;
+    }
+    if (!mounted) return;
+
+    final now = DateTime.now();
+    // Default start: the top of the next hour.
+    final defaultStart = DateTime(now.year, now.month, now.day, now.hour + 1);
+    final start = await _pickDateTime(
+        label: 'Quiet time starts', initial: defaultStart, earliest: now);
+    if (start == null || !mounted) return;
+
+    final end = await _pickDateTime(
+        label: 'Quiet time ends',
+        initial: start.add(const Duration(hours: 1)),
+        earliest: start);
+    if (end == null) return;
+
+    if (!end.isAfter(start)) {
+      messenger.showSnackBar(
+          const SnackBar(content: Text('The end must be after the start.')));
+      return;
+    }
+    await DndScheduler.add([DndRange(start, end)]);
+    _refresh();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('DND Scheduler')),
+        appBar: AppBar(title: const Text('MeetingSilence')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           Text(_status),
           const SizedBox(height: 16),
-          FilledButton(
+          FilledButton.icon(
+              onPressed: _setQuietTime,
+              icon: const Icon(Icons.notifications_off),
+              label: const Text('Set a Quiet Time')),
+          OutlinedButton(
               onPressed: DndScheduler.requestPermission,
               child: const Text('Grant permission')),
           OutlinedButton(
