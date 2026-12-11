@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'dnd_scheduler'
-  s.version          = '0.2.0'
+  s.version          = '0.3.0'
   s.summary          = 'Schedule Do Not Disturb windows (reminder fallback on iOS).'
   s.homepage         = 'https://example.com/dnd_scheduler'
   s.license          = { :type => 'MIT' }

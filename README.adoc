@@ -52,9 +52,76 @@ Shortcuts personal automation ("Time of Day → Set Focus") themselves.
 | `cancelAll()` | Clear the schedule. Restores the user's previous DND setting if a range is in progress.
 | `hasPermission()` / `requestPermission()` | Android: DND access. iOS: notifications.
 | `canScheduleExactAlarms()` / `requestExactAlarmPermission()` | Android 12+ exact-alarm permission.
+| `parseIcs(text)` | Turn .ics text into upcoming meetings (`IcsEvent.toRange()` gives a `DndRange`).
+| `incomingCalendars` / `takeIncomingCalendar()` | Calendar files shared to / opened with the app.
 |====
 
 `DndMode`: `priority` (default), `alarms`, `none`.
+
+== Importing calendar (.ics) files
+
+Let users silence their phone for the meetings in an invite or calendar export:
+
+```dart
+// A file the user shared to (or opened with) your app:
+DndScheduler.incomingCalendars.listen(handle);          // while running
+final launchText = await DndScheduler.takeIncomingCalendar(); // at startup
+if (launchText != null) handle(launchText);
+
+void handle(String icsText) async {
+  final result = parseIcs(icsText);          // upcoming meetings
+  // show result.events (and result.warnings) to the user, then:
+  await DndScheduler.add([
+    for (final e in chosen) e.toRange(before: const Duration(minutes: 2)),
+  ]);
+}
+```
+
+`parseIcs` is pure Dart and works without the native side, so you can also feed
+it a file you downloaded or picked yourself.
+
+What it understands: UTC, floating and `TZID` times (IANA names and the common
+Windows names Outlook uses), `DURATION`, cancelled events, and repeating
+meetings (`RRULE` daily / weekly with `BYDAY` / monthly by date or "2nd Tuesday" /
+yearly, `INTERVAL`, `COUNT`, `UNTIL`, `EXDATE`, and moved or cancelled single
+occurrences). Repeating meetings are expanded 90 days ahead by default
+(`recurrenceUntil:`). All-day events and events marked "free" are skipped unless you
+pass `includeAllDay:` / `includeFree:`. Anything unsupported (for example `BYSETPOS`,
+hourly rules, `RDATE`) is reported in `result.warnings` rather than silently dropped.
+
+=== Android
+
+Nothing to configure: the plugin's manifest registers a small invisible
+activity so your app appears in the *Share* sheet and in *Open with* for
+calendar files (`text/calendar`, plus files named `*.ics`). It reads the file and
+brings your main activity forward. This relies on your main activity being
+`singleTop` (the Flutter default).
+
+=== iOS
+
+iOS does not offer apps in the Share sheet for a file without a Share Extension,
+but it does offer *Copy to <your app>* / *Open in* for any app that declares
+the calendar document type. Add this to your app's `ios/Runner/Info.plist`
+(the example's `populate.sh` does it for you):
+
+```xml
+<key>CFBundleDocumentTypes</key>
+<array>
+  <dict>
+    <key>CFBundleTypeName</key><string>iCalendar event</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>LSHandlerRank</key><string>Alternate</string>
+    <key>LSItemContentTypes</key>
+    <array>
+      <string>public.calendar-event</string>
+      <string>com.apple.ical.ics</string>
+    </array>
+  </dict>
+</array>
+```
+
+A true one-tap entry in the Share sheet needs a Share Extension target in
+Xcode (a separate native target that cannot be shipped inside a Flutter plugin).
 
 == How it works on Android
 

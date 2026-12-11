@@ -1,6 +1,6 @@
 name: dnd_scheduler
 description: Schedule Do Not Disturb for an arbitrary list of future date/time ranges on Android (with a reminder-notification fallback on iOS).
-version: 0.2.0
+version: 0.3.0
 publish_to: none
 
 environment:
@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  timezone: ^0.11.0
 
 dev_dependencies:
   flutter_test:

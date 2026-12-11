@@ -1,5 +1,5 @@
 group = "dev.dndscheduler"
-version = "0.2.0"
+version = "0.3.0"
 
 // Built-in Kotlin: no `kotlin-android` plugin and no buildscript classpath.
 // The host app's Android Gradle Plugin (9+) supplies Kotlin support.

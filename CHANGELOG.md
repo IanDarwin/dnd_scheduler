@@ -1,3 +1,15 @@
+## 0.3.0
+
+- Adds `parseIcs()`: turns iCalendar (.ics) text into upcoming meetings,
+  including time zones, repeating meetings, exceptions and cancellations.
+- Adds `DndScheduler.incomingCalendars` / `takeIncomingCalendar()` to receive
+  calendar files shared to or opened with the app (Android: Share / Open with,
+  no app manifest changes; iOS: Open in / Copy to, needs the document type in
+  Info.plist).
+- New dependency: `timezone`.
+- Example app (renamed MeetingSilence): "Set a Quiet Time" picker and an
+  import screen.
+
 ## 0.2.0
 
 - Migrates to built-in Kotlin (removes the Kotlin Gradle Plugin and the

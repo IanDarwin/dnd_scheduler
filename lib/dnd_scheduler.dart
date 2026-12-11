@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'src/dnd_range.dart';
 
 export 'src/dnd_range.dart';
+export 'src/ics.dart' show IcsEvent, IcsParseResult, parseIcs;
 
 /// How strict Do Not Disturb should be during a range (Android only).
 enum DndMode {
@@ -92,6 +94,42 @@ class DndScheduler {
   static Future<List<DndRange>> scheduled() async {
     final raw = await _channel.invokeListMethod<Map>('getScheduled') ?? [];
     return raw.map(DndRange.fromMap).toList();
+  }
+
+  // ---- Receiving .ics files shared or opened from other apps ---------------
+
+  static final StreamController<String> _incoming =
+      StreamController<String>.broadcast();
+  static bool _handlerInstalled = false;
+
+  static void _installHandler() {
+    if (_handlerInstalled) return;
+    _handlerInstalled = true;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'incomingChanged') {
+        final text = await takeIncomingCalendar();
+        if (text != null) _incoming.add(text);
+      }
+    });
+  }
+
+  /// Text of calendar (.ics) files that the user shares to, or opens with,
+  /// your app while it is running. Feed each string to [parseIcs].
+  ///
+  /// Android: the plugin registers itself for "Share" and "Open with" of
+  /// calendar files; no manifest changes are needed.
+  /// iOS: the plugin receives files opened via "Open in" / "Copy to" (the app's
+  /// Info.plist must declare the calendar document type; see the README).
+  static Stream<String> get incomingCalendars {
+    _installHandler();
+    return _incoming.stream;
+  }
+
+  /// The calendar file that launched the app (or arrived while no one was
+  /// listening), or null. Returns each file once. Call this at startup.
+  static Future<String?> takeIncomingCalendar() {
+    _installHandler();
+    return _channel.invokeMethod<String>('takeIncomingCalendar');
   }
 
   /// Cancels every scheduled range. If DND is currently on because of this
